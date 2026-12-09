@@ -29,7 +29,28 @@ resolveBookmark();
 window.addEventListener('hashchange', resolveBookmark);
 
 const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference)').matches;
-const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+// Frosted glass sticky header state & subtle Shanta-style hero parallax drift
+const siteHeader = document.querySelector('header');
+const heroPhoto = document.querySelector('.hero-stage > img');
+let scrollTick = false;
+function syncScrollMotion() {
+  scrollTick = false;
+  const y = window.scrollY || 0;
+  if (siteHeader) siteHeader.classList.toggle('is-scrolled', y > 18);
+  if (motionAllowed && heroPhoto && y < 1100) {
+    const shift = Math.min(38, y * 0.065);
+    heroPhoto.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0) scale(1.04)`;
+  }
+}
+window.addEventListener('scroll', () => {
+  if (!scrollTick) {
+    scrollTick = true;
+    requestAnimationFrame(syncScrollMotion);
+  }
+}, { passive: true });
+syncScrollMotion();
 
 // Theme toggle (Dark architectural default <-> Warm Ivory light mode)
 const rootEl = document.documentElement;
@@ -184,8 +205,11 @@ if (motionAllowed && 'IntersectionObserver' in window) {
         items.forEach((el, idx) => {
           if (el.hidden) return;
           el.animate(
-            [{ opacity: 0.72, transform: 'translateY(14px)' }, { opacity: 1, transform: 'translateY(0)' }],
-            { duration: 320, delay: Math.min(idx, 5) * 45, easing: EASE_OUT, fill: 'both' }
+            [
+              { opacity: 0.42, transform: 'translateY(22px) scale(0.99)' },
+              { opacity: 1, transform: 'translateY(0) scale(1)' }
+            ],
+            { duration: 540, delay: Math.min(idx, 6) * 65, easing: EASE_OUT, fill: 'both' }
           );
         });
       }

@@ -330,13 +330,7 @@ def save(title, desc, content, og_media='transformer'):
     is_contact = (route == 'contact')
     products_url = url('products')
 
-    # Sanmar-style 3-zone header: left links, centered brand, right Contact + Menu pill + Search circle + Theme
-    left_links = ''.join(
-        f'<a href="{url(p)}"'
-        + (' aria-current="page"' if route == p else ' class="ancestor"' if p and route.startswith(p + '/') else '')
-        + f'>{escape(lbl)}</a>'
-        for p, lbl in [('', 'Home'), ('about', 'About'), ('projects', 'Projects'), ('products', 'Products')]
-    )
+    # Minimal 2-zone glass header: far-left brand, right Contact + Menu pill + Search circle + Theme
     contact_cur = ' aria-current="page"' if is_contact else ''
 
     # 4 Architectural Menu Columns matching Sanmar's full-height vertical grid
@@ -405,8 +399,7 @@ def save(title, desc, content, og_media='transformer'):
 <link rel="icon" href="{asset("favicon.svg")}"><link rel="stylesheet" href="{asset("styles.css")}"><script defer src="{asset("app.js")}"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header id="top" tabindex="-1"><div class="bar">
-  <nav class="desktop-left" aria-label="Primary">{left_links}</nav>
-  <div class="header-center">{brand}</div>
+  <div class="header-brand">{brand}</div>
   <div class="header-controls">
     <a class="header-link" href="{url("contact")}"{contact_cur}>Contact</a>
     <button type="button" class="menu-pill" id="menu" aria-label="Open navigation" aria-controls="drawer" aria-expanded="false"><span>Menu</span><span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span></button>

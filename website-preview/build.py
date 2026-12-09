@@ -538,10 +538,38 @@ hero = f'''<section class="shanta-hero">
       </div>
     </div>
   </div>
-  <div class="hero-ledger" aria-label="Primary business pillars">
-    <a class="ledger-item" href="{url('products')}"><div class="ledger-meta"><span>01 · Commodities</span><strong>Industrial equipment &amp; tools</strong></div>{ICONS['ur']}</a>
-    <a class="ledger-item" href="{url('electrical-services')}"><div class="ledger-meta"><span>02 · Electrical engineering</span><strong>Substations, panels &amp; wiring</strong></div>{ICONS['ur']}</a>
-    <a class="ledger-item" href="{url('civil-works')}"><div class="ledger-meta"><span>03 · Site infrastructure</span><strong>Foundations &amp; cable trenches</strong></div>{ICONS['ur']}</a>
+  <div class="pillar-split" aria-label="Primary business pillars">
+    <div class="pillar-split-head" data-reveal>
+      <p class="pillar-eyebrow">Core capabilities</p>
+      <h2>Three Disciplines.<br>One Turnkey Partner.</h2>
+      <p class="pillar-lead">Structured around 60% industrial commodities, 30% electrical engineering, and 10% supporting civil works.</p>
+    </div>
+    <div class="pillar-split-list" data-reveal-group>
+      <a class="pillar-card is-primary" data-reveal-item href="{url('products')}">
+        <div class="pillar-card-copy">
+          <span>01 · Commodities</span>
+          <strong>Industrial equipment &amp; tools</strong>
+          <p>LED high bays, soldering stations, angle grinders, proximity sensors &amp; spares.</p>
+        </div>
+        {ICONS['ur']}
+      </a>
+      <a class="pillar-card" data-reveal-item href="{url('electrical-services')}">
+        <div class="pillar-card-copy">
+          <span>02 · Electrical engineering</span>
+          <strong>Substations, panels &amp; wiring</strong>
+          <p>Transformer erection, HT/LT &amp; PFI panels, earthing systems &amp; industrial lighting.</p>
+        </div>
+        {ICONS['ur']}
+      </a>
+      <a class="pillar-card" data-reveal-item href="{url('civil-works')}">
+        <div class="pillar-card-copy">
+          <span>03 · Site infrastructure</span>
+          <strong>Foundations &amp; cable trenches</strong>
+          <p>Substation plinths, switchgear rooms and protected cable trenching.</p>
+        </div>
+        {ICONS['ur']}
+      </a>
+    </div>
   </div>
 </section>'''
 

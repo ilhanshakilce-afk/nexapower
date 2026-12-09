@@ -241,22 +241,40 @@ if (filters.length) {
   selectFilter(filters.find(button => button.dataset.filter === params.get('filter'))?.dataset.filter || 'All');
 }
 
-// Quote enquiry prefill & local text-file download
-const form = document.querySelector('#quote');
-if (form) {
-  const fields = form.elements;
-  if (['Product', 'Electrical', 'Civil'].includes(params.get('kind'))) fields.kind.value = params.get('kind');
-  fields.namedItem('item').value = (params.get('item') || '').slice(0, 160);
-  form.addEventListener('submit', event => {
+// Quote enquiry prefill & shared local text-file download across #quote and direct desk forms
+const ENQUIRY_LABELS = {
+  kind: 'Enquiry type',
+  item: 'Product or project',
+  name: 'Name',
+  email: 'Email',
+  location: 'Location',
+  details: 'Requirements'
+};
+
+function bindEnquiryForm(formEl, statusEl) {
+  formEl.addEventListener('submit', event => {
     event.preventDefault();
-    const labels = { kind: 'Enquiry type', item: 'Product or project', name: 'Name', email: 'Email', location: 'Location', details: 'Requirements' };
-    const lines = [...new FormData(form)].map(([key, value]) => labels[key] + ': ' + value);
+    const lines = [...new FormData(formEl)]
+      .filter(([, value]) => String(value).trim() !== '')
+      .map(([key, value]) => (ENQUIRY_LABELS[key] || key) + ': ' + value);
     const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' }));
     const download = document.createElement('a');
     download.href = url;
     download.download = 'electrical-enquiry.txt';
     download.click();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
-    document.querySelector('#quote-status').textContent = 'Your enquiry file is ready to save.';
+    if (statusEl) statusEl.textContent = 'Your enquiry file is ready to save.';
   });
+}
+
+const form = document.querySelector('#quote');
+if (form) {
+  const fields = form.elements;
+  if (['Product', 'Electrical', 'Civil'].includes(params.get('kind'))) fields.kind.value = params.get('kind');
+  fields.namedItem('item').value = (params.get('item') || '').slice(0, 160);
+  bindEnquiryForm(form, document.querySelector('#quote-status'));
+}
+
+for (const deskForm of document.querySelectorAll('[data-enquiry-form]')) {
+  bindEnquiryForm(deskForm, deskForm.querySelector('.desk-status'));
 }

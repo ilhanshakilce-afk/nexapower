@@ -201,6 +201,63 @@ def cta(title, dest='contact', label='Request a quote', note='Share your product
     )
 
 
+def direct_desk(context='home'):
+    is_proj = context == 'projects'
+    default_item = 'Electrical & civil project brief' if is_proj else 'Bulk commodities & electrical enquiry'
+    quote_dest = 'contact?kind=Electrical' if is_proj else 'contact?kind=Product'
+    eyebrow_left = 'DIRECT PROJECT & SUPPLY DESK' if is_proj else 'DIRECT SUPPLY & PROJECT DESK'
+    options = (
+        ('Product', 'Product &amp; Bulk Commodities (60%)', not is_proj),
+        ('Electrical', 'Electrical Engineering — Substation / HT-LT / PFI (30%)', is_proj),
+        ('Civil', 'Supporting Civil Works — Plinth &amp; Trench (10%)', False),
+    )
+    select_opts = ''.join(
+        f'<option value="{val}"{" selected" if sel else ""}>{label}</option>'
+        for val, label, sel in options
+    )
+    ico_phone = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'
+    ico_mail = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'
+    ico_layers = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>'
+    return f'''<section class="direct-desk" data-reveal aria-label="Direct supply and project enquiry desk">
+  <div class="desk-grid">
+    <div class="desk-info">
+      <p class="desk-eyebrow">{eyebrow_left}</p>
+      <h2 class="desk-title">Want To Discuss<br>With Us?</h2>
+      <p class="desk-lead">Direct line for industrial electrical commodities, transformer &amp; substation packages, HT/LT/PFI panels, and civil site readiness in Bangladesh.</p>
+      <div class="desk-chips">
+        <a class="desk-chip" href="{url('contact')}"><span class="desk-chip-ico">{ico_phone}</span><span>Enquiry Desk — <strong>Online Quote Form (Preview)</strong></span></a>
+        <a class="desk-chip" href="{url('products')}"><span class="desk-chip-ico">{ico_mail}</span><span>Scope Split — <strong>60% Goods · 30% Elec · 10% Civil</strong></span></a>
+        <a class="desk-chip" href="{url('simulator')}"><span class="desk-chip-ico">{ico_layers}</span><span>Preview — <strong>8-Device Mobile Simulator</strong></span></a>
+      </div>
+      <hr class="desk-rule">
+      <p class="desk-channels-label">DIRECT CAPABILITY CHANNELS</p>
+      <div class="desk-channels">
+        <a class="desk-channel-btn" href="{url('products')}" title="Electrical products catalogue" aria-label="Browse electrical products">{ico_layers}</a>
+        <a class="desk-channel-btn" href="{url('electrical-services')}" title="Electrical engineering services" aria-label="Electrical engineering services">{ICONS['ur']}</a>
+        <a class="desk-channel-btn" href="{url('projects')}" title="Project portfolio" aria-label="View project portfolio">{ICONS['right']}</a>
+        <a class="desk-channel-btn" href="{url('contact')}" title="Itemised RFQ form" aria-label="Open itemised quote form">{ico_mail}</a>
+      </div>
+    </div>
+    <div class="desk-form-wrap">
+      <p class="desk-eyebrow">BULK SUPPLY COMMISSION &amp; PROJECT DIALOGUE</p>
+      <h3 class="desk-dialogue"><strong>Let’s Talk.</strong> Don’t hesitate to <strong>reach out and share</strong> details about your project.</h3>
+      <form class="desk-form" data-enquiry-form>
+        <input type="hidden" name="item" value="{escape(default_item)}">
+        <label class="desk-field"><span class="sr-only">Your Name</span><input name="name" type="text" autocomplete="name" required placeholder="Your Name"></label>
+        <label class="desk-field"><span class="sr-only">Email</span><input name="email" type="email" autocomplete="email" required placeholder="Email"></label>
+        <label class="desk-field desk-select-wrap"><span class="sr-only">Project Scope</span><select name="kind">{select_opts}</select>{ICONS['chevdown']}</label>
+        <label class="desk-field"><span class="sr-only">Project Details</span><textarea name="details" rows="2" required placeholder="Project Details (Product qty, kVA rating, or site scope...)"></textarea></label>
+        <div class="desk-actions">
+          <button type="submit" class="desk-pill-primary"><span>Send Project Brief</span>{ICONS['ur']}</button>
+          <a class="desk-pill-secondary" href="{url(quote_dest)}"><span class="desk-badge">RFQ SPEC</span><span>Configure Itemised Product &amp; Engineering Quote</span>{ICONS['ur']}</a>
+        </div>
+        <p class="desk-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>'''
+
+
 def footer_group(heading, entries):
     items = []
     for path, label in entries:
@@ -585,7 +642,7 @@ save(
     + '</div><div class="overlap-title-wrap"><p class="display-outline" aria-hidden="true">PORTFOLIO</p></div><div class="cases" data-reveal-group>'
     + ''.join(project_card(p, idx) for idx, p in enumerate(PROJECTS[:3], 1))
     + '</div></section>'
-    + cta('Have a product list or a project brief?'),
+    + direct_desk('home'),
     og_media='transformer'
 )
 
@@ -616,7 +673,8 @@ for category in [None, *CATEGORIES]:
         + f'<div class="catalog"><aside class="catalog-rail"><h2>Categories</h2><nav class="filters" aria-label="Product categories">{filters}</nav></aside>'
         + f'<section class="catalog-main" aria-label="Catalogue products"><div class="results-meta"><p class="count" id="count" role="status">{len(subset)} product{plural}</p></div>'
         + f'<div class="cards results" data-reveal-group>{"".join(card(p) for p in subset)}</div>'
-        + '<p id="empty" class="empty-box" hidden>No matching products. Try a different name or browse another category.</p></section></div>',
+        + '<p id="empty" class="empty-box" hidden>No matching products. Try a different name or browse another category.</p></section></div>'
+        + direct_desk('products'),
         og_media='equipment'
     )
 
@@ -737,7 +795,8 @@ save(
     + '</div>'
     + '<div id="no-projects" class="empty-box" hidden><p>For government electrical work enquiries, share the tender reference, schedule of items and project location.</p><div class="actions" style="margin-top:14px">'
     + link('contact?kind=Electrical&item=Government%20electrical%20works', 'Prepare a government project enquiry', 'btn')
-    + '</div></div></section>',
+    + '</div></div></section>'
+    + direct_desk('projects'),
     og_media='grid'
 )
 

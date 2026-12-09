@@ -6,6 +6,7 @@ import json, os, posixpath
 
 ROOT = Path(__file__).resolve().parent
 ORIGIN = os.getenv('SITE_ORIGIN', '').rstrip('/')
+SITE_BASE = '/' + os.getenv('SITE_BASE', '').strip('/') + '/' if os.getenv('SITE_BASE', '').strip('/') else '/'
 if ORIGIN and (urlsplit(ORIGIN).scheme != 'https' or not urlsplit(ORIGIN).netloc):
     raise ValueError('Use an absolute HTTPS SITE_ORIGIN')
 
@@ -111,15 +112,21 @@ CATEGORY_COUNTS = {slug: sum(1 for p in PRODUCTS if p[2] == slug) for slug in CA
 
 pages = []
 route = ''
+use_root_base = False
 
 
 def url(to):
     path, _, query = to.partition('?')
+    if use_root_base:
+        base_target = SITE_BASE + (path + '/' if path else '')
+        return base_target + ('?' + escape(query, quote=True) if query else '')
     rel = posixpath.relpath((path + '/' if path else '') + 'index.html', route or '.')
     return rel + ('?' + escape(query, quote=True) if query else '')
 
 
 def asset(name):
+    if use_root_base:
+        return SITE_BASE + name.lstrip('/')
     return posixpath.relpath(name, route or '.')
 
 
@@ -258,6 +265,43 @@ def direct_desk(context='home'):
 </section>'''
 
 
+def cookie_dock(is_modal=True):
+    title_tag = 'h2' if is_modal else 'h1'
+    title_id = 'cookie-gate-title' if is_modal else 'cookie-page-title'
+    policy_ctrl = (
+        f'<a class="cookie-policy-link" href="{url("cookies")}">Read Full Cookie Policy {ICONS["ur"]}</a>'
+        if is_modal
+        else '<button type="button" class="cookie-policy-link" style="background:none;border:0;padding:0;cursor:pointer;" data-cookie-reset>Reset First-Visit Popup</button>'
+    )
+    panel_id = '' if is_modal else ' id="cookie-page-panel"'
+    return f'''<div class="cookie-dock"{panel_id}>
+  <div class="cookie-dock-top">
+    <p class="desk-eyebrow" style="margin:0;">NexaPower · Cookie Preferences</p>
+    <span class="cookie-pill-tag">Zero Ad Tracking</span>
+  </div>
+  <{title_tag} class="cookie-heading" id="{title_id}">Your privacy, clearly configured.</{title_tag}>
+  <p class="cookie-desc">Choose how NexaPower stores lightweight interface preferences on this browser. You can change these choices anytime from the footer.</p>
+  <div class="cookie-toggles">
+    <label class="cookie-toggle-card">
+      <div><strong>Essential Storage</strong><span class="cookie-sub">Theme &amp; core routing</span></div>
+      <span class="cookie-switch"><input type="checkbox" checked disabled aria-label="Essential storage (always active)"><span class="cookie-slider"></span></span>
+    </label>
+    <label class="cookie-toggle-card">
+      <div><strong>Analytics Cookies</strong><span class="cookie-sub">Optional site speed stats</span></div>
+      <span class="cookie-switch"><input type="checkbox" data-cookie-analytics aria-label="Toggle optional analytics cookies"><span class="cookie-slider"></span></span>
+    </label>
+  </div>
+  <div class="cookie-foot">
+    {policy_ctrl}
+    <div class="cookie-btns">
+      <button type="button" class="cookie-btn-ghost" data-cookie-reject>Reject Optional</button>
+      <button type="button" class="cookie-btn-solid" data-cookie-accept><span>Accept &amp; Continue</span>{ICONS['ur']}</button>
+    </div>
+  </div>
+  <p class="cookie-status" role="status" aria-live="polite"></p>
+</div>'''
+
+
 def footer_group(heading, entries):
     items = []
     for path, label in entries:
@@ -275,7 +319,8 @@ def site_footer(brand):
     company = footer_group('Connect', [
         ('about', 'About NexaPower'),
         ('projects', 'Project portfolio'),
-        ('contact', 'Contact & enquiries')
+        ('contact', 'Contact & enquiries'),
+        ('cookies', 'Cookie preferences')
     ])
     return f'''<footer class="site-footer" id="footer">
       <div class="footer-inner">
@@ -312,8 +357,9 @@ def nav_links(for_drawer=False):
     return ''.join(out)
 
 
-def save(title, desc, content, og_media='transformer'):
-    pages.append(route)
+def save(title, desc, content, og_media='transformer', out_path=None):
+    if out_path is None:
+        pages.append(route)
     drawer_nav = nav_links(for_drawer=True)
     mark = '<span class="mark" aria-hidden="true">N</span><span>NexaPower</span>'
     if ORIGIN:
@@ -429,8 +475,10 @@ def save(title, desc, content, og_media='transformer'):
   </aside>
 </div></dialog>
 <main id="main" tabindex="-1">{content}</main>
-{site_footer(brand)}</body></html>'''
-    dest = ROOT / route / 'index.html'
+{site_footer(brand)}
+<dialog id="cookie-gate" class="cookie-gate" aria-labelledby="cookie-gate-title">{cookie_dock(True)}</dialog>
+</body></html>'''
+    dest = out_path if out_path is not None else (ROOT / route / 'index.html')
     dest.parent.mkdir(exist_ok=True, parents=True)
     dest.write_text(html)
 
@@ -906,6 +954,78 @@ save(
     og_media='transformer'
 )
 
+# 10b. Cookie Preferences Page (/cookies/index.html — Cookie Option 03)
+route = 'cookies'
+save(
+    'Cookie preferences & browser storage',
+    'Review and configure the minimal first-party browser storage keys used by NexaPower.',
+    f'''<section class="cookie-stage" aria-label="Cookie preferences and storage transparency">
+  <img class="cookie-stage-bg" src="{asset("media/transformer.webp")}" alt="" aria-hidden="true" loading="eager" decoding="async">
+  {cookie_dock(False)}
+  <div class="cookie-ledger" aria-label="Stored browser keys">
+    <p class="desk-eyebrow" style="margin-bottom:8px;">Transparency Ledger</p>
+    <div class="cookie-ledger-row is-head"><span>Storage Key</span><span>Purpose</span><span>Duration</span></div>
+    <div class="cookie-ledger-row"><code>nexapower-theme</code><span style="color:var(--muted);">Remembers Dark or Light surface mode</span><span style="color:var(--muted);">Persistent</span></div>
+    <div class="cookie-ledger-row"><code>nexapower-cookie-consent</code><span style="color:var(--muted);">Stores your cookie preference choice</span><span style="color:var(--muted);">Persistent</span></div>
+    <div class="cookie-ledger-row"><code>?kind / ?item / ?q</code><span style="color:var(--muted);">Prefills search and quote form locally</span><span style="color:var(--muted);">Session</span></div>
+  </div>
+</section>''',
+    og_media='transformer'
+)
+
+# 10c. 404 Error Page (/404.html — Option 01 + Direct Company Contact Details)
+route = '404'
+use_root_base = True
+save(
+    'Page not found (404)',
+    'The requested page could not be found. Contact NexaPower or browse the equipment catalogue and engineering services.',
+    f'''<section class="e404-shell" aria-label="404 error recovery and company contact details">
+  <div class="e404-status">
+    <span class="e404-dot" aria-hidden="true"></span>
+    <span class="desk-eyebrow" style="margin:0;">Circuit Interrupted · HTTP 404</span>
+  </div>
+  <div class="e404-monolith">
+    <div class="e404-numeral" aria-hidden="true">404</div>
+    <div class="e404-copy">
+      <h1>This page isn’t on the grid.</h1>
+      <p>The link may have moved or the address may contain a typo. Jump straight back into the catalogue, inspect engineering services, or reach our team directly below.</p>
+      <div class="e404-actions">
+        <a class="e404-pill-gold" href="{url('')}"><span>Return to Homepage</span>{ICONS['ur']}</a>
+        <a class="cookie-btn-ghost" href="{url('products')}">Browse Products</a>
+      </div>
+    </div>
+  </div>
+  <div class="e404-contact-band">
+    <p class="desk-eyebrow" style="margin:0;">Direct Company Contact &amp; Enquiry Desk</p>
+    <div class="e404-contact-grid">
+      <div class="e404-contact-card">
+        <span class="meta">01 · Online RFQ &amp; Quote Desk</span>
+        <a class="contact-val" href="{url('contact')}">Prepare a Product or Project Enquiry ↗</a>
+        <p>Submit equipment quantities, substation ratings or site scope.</p>
+      </div>
+      <div class="e404-contact-card">
+        <span class="meta">02 · Phone &amp; Email (Preview Placeholders)</span>
+        <strong>+880 1XXX-XXXXXX · enquiries@nexapower-preview.example</strong>
+        <p>Sun–Thu, 9:00 AM–6:00 PM BST · Replace with confirmed company contacts before launch.</p>
+      </div>
+      <div class="e404-contact-card">
+        <span class="meta">03 · Operations Coverage</span>
+        <strong>Dhaka &amp; Nationwide Sites · Bangladesh</strong>
+        <p>60% Electrical Commodities · 30% Electrical Engineering · 10% Civil Works.</p>
+      </div>
+    </div>
+  </div>
+  <div class="e404-foot-links">
+    <a href="{url('products')}"><span>01 · Catalogue</span><strong>Industrial Lighting &amp; Tools ↗</strong></a>
+    <a href="{url('electrical-services')}"><span>02 · Engineering</span><strong>Substations &amp; HT/LT Panels ↗</strong></a>
+    <a href="{url('contact')}"><span>03 · Support</span><strong>Request a Project Quote ↗</strong></a>
+  </div>
+</section>''',
+    og_media='transformer',
+    out_path=ROOT / '404.html'
+)
+use_root_base = False
+
 (ROOT / 'robots.txt').write_text('User-agent: *\nAllow: /\n' + ('Sitemap: ' + ORIGIN + '/sitemap.xml\n' if ORIGIN else ''))
 
 # 11. Multi-Device Mobile Simulator (/simulator/index.html)
@@ -958,6 +1078,7 @@ sim_html = f'''<!doctype html>
     <button type="button" class="sim-route-pill" data-route="../civil-works/index.html" aria-pressed="false">Civil Works</button>
     <button type="button" class="sim-route-pill" data-route="../about/index.html" aria-pressed="false">About</button>
     <button type="button" class="sim-route-pill" data-route="../contact/index.html" aria-pressed="false">Request Quote</button>
+    <button type="button" class="sim-route-pill" data-route="../cookies/index.html" aria-pressed="false">Cookies</button>
     <span class="sim-url-readout" id="sim-url-readout">/</span>
   </nav>
   <main class="sim-stage" id="sim-stage">

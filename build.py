@@ -189,7 +189,7 @@ def intro(title, desc, parents=(), banner_media=None):
     )
     if banner_media:
         banner_url = asset('media/' + banner_media + '.webp')
-        return f'<section class="page-banner has-photo" style="--banner-img:url({escape(banner_url)})"><div class="page-banner-inner">{head_html}</div></section>'
+        return f'<section class="page-banner has-photo"><img class="page-banner-bg" src="{escape(banner_url)}" alt="" aria-hidden="true" loading="eager" decoding="async"><div class="page-banner-inner">{head_html}</div></section>'
     return f'<div class="shell">{head_html}</div>'
 
 

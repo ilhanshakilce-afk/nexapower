@@ -302,3 +302,60 @@ if (form) {
 for (const deskForm of document.querySelectorAll('[data-enquiry-form]')) {
   bindEnquiryForm(deskForm, deskForm.querySelector('.desk-status'));
 }
+
+// Cookie 03 Frosted-Glass Entry Gate + /cookies/ Preferences Controller
+const COOKIE_KEY = 'nexapower-cookie-consent';
+function readCookiePref() {
+  try {
+    const raw = localStorage.getItem(COOKIE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+function saveCookiePref(analytics) {
+  try {
+    localStorage.setItem(COOKIE_KEY, JSON.stringify({ essential: true, analytics: Boolean(analytics), savedAt: new Date().toISOString() }));
+  } catch {}
+}
+
+const cookieGate = document.querySelector('#cookie-gate');
+const onCookiePage = /\/cookies(\/index\.html|\/)?$/.test(location.pathname);
+const is404Page = Boolean(document.querySelector('.e404-shell'));
+const isInSimulator = document.documentElement.classList.contains('in-sim');
+
+if (cookieGate && !isInSimulator && !onCookiePage && !is404Page && !readCookiePref()) {
+  if (typeof cookieGate.showModal === 'function') {
+    cookieGate.showModal();
+  }
+}
+
+function wireCookiePanel(panel, isModal) {
+  if (!panel) return;
+  const analyticsInput = panel.querySelector('[data-cookie-analytics]');
+  const statusEl = panel.querySelector('.cookie-status');
+  const existing = readCookiePref();
+  if (analyticsInput && existing) {
+    analyticsInput.checked = Boolean(existing.analytics);
+  }
+  panel.querySelector('[data-cookie-reject]')?.addEventListener('click', () => {
+    if (analyticsInput) analyticsInput.checked = false;
+    saveCookiePref(false);
+    if (statusEl) statusEl.textContent = 'Essential cookies kept active; optional cookies disabled.';
+    if (isModal && cookieGate.open) cookieGate.close();
+  });
+  panel.querySelector('[data-cookie-accept]')?.addEventListener('click', () => {
+    const analyticsOn = analyticsInput ? analyticsInput.checked : false;
+    saveCookiePref(analyticsOn);
+    if (statusEl) statusEl.textContent = 'Cookie preferences saved locally.';
+    if (isModal && cookieGate.open) cookieGate.close();
+  });
+  panel.querySelector('[data-cookie-reset]')?.addEventListener('click', () => {
+    try { localStorage.removeItem(COOKIE_KEY); } catch {}
+    if (analyticsInput) analyticsInput.checked = false;
+    if (statusEl) statusEl.textContent = 'Consent reset — first-visit cookie screen will open again on homepage.';
+  });
+}
+
+wireCookiePanel(cookieGate, true);
+wireCookiePanel(document.querySelector('#cookie-page-panel'), false);

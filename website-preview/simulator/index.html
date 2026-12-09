@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="robots" content="noindex,nofollow">
+<title>Mobile &amp; Multi-Device Simulator | NexaPower</title>
+<link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../simulator.css"><script defer src="../simulator.js"></script></head>
+<body>
+<div class="sim-app">
+  <header class="sim-toolbar" aria-label="Simulator controls">
+    <div class="sim-group">
+      <a class="sim-brand" href="../index.html"><span class="sim-mark" aria-hidden="true">N</span><span>NexaPower</span></a>
+      <span class="sim-badge">Real-Size Device Simulator</span>
+    </div>
+    <div class="sim-group">
+      <button type="button" class="sim-btn" id="sim-back" aria-label="Back in simulator"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Back</span></button>
+      <button type="button" class="sim-btn" id="sim-reload">Reload</button>
+      <button type="button" class="sim-btn" id="sim-rotate" aria-pressed="false">Rotate</button>
+      <button type="button" class="sim-btn" id="sim-frameless" aria-pressed="false">Frameless</button>
+      <button type="button" class="sim-btn" id="sim-theme" aria-pressed="true">Theme: <span>Dark</span></button>
+      <select class="sim-select" id="sim-zoom" aria-label="Simulator zoom">
+        <option value="fit" selected>Auto fit</option>
+        <option value="1">100%</option>
+        <option value="0.85">85%</option>
+        <option value="0.7">70%</option>
+      </select>
+      <a class="sim-btn" id="sim-open-live" href="../index.html"><span>Open page</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+    </div>
+  </header>
+  <div class="sim-devices-bar" role="group" aria-label="Device presets">
+    <button type="button" class="sim-btn" data-device="iphone16" aria-pressed="true">iPhone 16</button>
+    <button type="button" class="sim-btn" data-device="iphone16pro" aria-pressed="false">16 Pro</button>
+    <button type="button" class="sim-btn" data-device="iphone16promax" aria-pressed="false">16 Pro Max</button>
+    <button type="button" class="sim-btn" data-device="s25" aria-pressed="false">S25</button>
+    <button type="button" class="sim-btn" data-device="s25ultra" aria-pressed="false">S25 Ultra</button>
+    <button type="button" class="sim-btn" data-device="pixel8" aria-pressed="false">Pixel 8</button>
+    <button type="button" class="sim-btn" data-device="ipad11" aria-pressed="false">iPad 11"</button>
+    <button type="button" class="sim-btn" data-device="tabs10" aria-pressed="false">Tab S10</button>
+    <button type="button" class="sim-btn" data-device="desktop" aria-pressed="false">Desktop 1440</button>
+    <span class="sim-spec-readout" id="sim-spec" aria-live="polite">393 × 852 · 6.1" · 3x DPR · iOS</span>
+  </div>
+  <nav class="sim-routes" aria-label="Simulator page switcher">
+    <button type="button" class="sim-route-pill" data-route="../index.html" aria-pressed="true">Home</button>
+    <button type="button" class="sim-route-pill" data-route="../products/index.html" aria-pressed="false">Products</button>
+    <button type="button" class="sim-route-pill" data-route="../products/lighting/index.html" aria-pressed="false">Lighting</button>
+    <button type="button" class="sim-route-pill" data-route="../products/lighting/baylight/index.html" aria-pressed="false">High Bay Detail</button>
+    <button type="button" class="sim-route-pill" data-route="../electrical-services/index.html" aria-pressed="false">Electrical Services</button>
+    <button type="button" class="sim-route-pill" data-route="../projects/index.html" aria-pressed="false">Projects</button>
+    <button type="button" class="sim-route-pill" data-route="../civil-works/index.html" aria-pressed="false">Civil Works</button>
+    <button type="button" class="sim-route-pill" data-route="../about/index.html" aria-pressed="false">About</button>
+    <button type="button" class="sim-route-pill" data-route="../contact/index.html" aria-pressed="false">Request Quote</button>
+    <span class="sim-url-readout" id="sim-url-readout">/</span>
+  </nav>
+  <main class="sim-stage" id="sim-stage">
+    <div class="device-scaler" id="device-scaler">
+      <div class="device-frame is-phone os-ios model-iphone16" id="device-frame">
+        <div class="device-screen" id="device-screen">
+          <div class="device-statusbar" aria-hidden="true">
+            <span id="sim-status-left">9:41</span>
+            <span class="device-camera"></span>
+            <span class="device-status-right" id="sim-status-right">5G · 100%</span>
+          </div>
+          <iframe id="sim-iframe" title="NexaPower multi-device preview" src="../index.html"></iframe>
+          <div class="device-homebar" aria-hidden="true"><span></span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body></html>

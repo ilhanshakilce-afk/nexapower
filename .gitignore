@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+NexaPower-Design-Handoff.zip
+Founder-UX-Blueprint.txt
